@@ -10,7 +10,9 @@ import (
 	"github.com/AhmetBarac/aiptimize/internal/domain"
 )
 
-// SaveEVPlan inserts or updates a charging plan.
+// SaveEVPlan inserts or updates a charging plan. Only one plan per charger can
+// be active: saving a plan marked active deactivates the others in the same
+// transaction, so the plan list never shows two "Active" rows.
 func (s *Store) SaveEVPlan(ctx context.Context, plan domain.EVPlan) (domain.EVPlan, error) {
 	now := time.Now()
 	if plan.CreatedAt.IsZero() {
@@ -21,8 +23,30 @@ func (s *Store) SaveEVPlan(ctx context.Context, plan domain.EVPlan) (domain.EVPl
 	if err != nil {
 		return plan, err
 	}
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return plan, err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	if plan.Active {
+		if plan.ID == 0 {
+			if _, err := tx.ExecContext(ctx,
+				`UPDATE ev_plans SET active = 0, updated_at = ? WHERE charger_id = ? AND active = 1`,
+				formatTime(plan.UpdatedAt), plan.ChargerID); err != nil {
+				return plan, err
+			}
+		} else {
+			if _, err := tx.ExecContext(ctx,
+				`UPDATE ev_plans SET active = 0, updated_at = ? WHERE charger_id = ? AND id <> ? AND active = 1`,
+				formatTime(plan.UpdatedAt), plan.ChargerID, plan.ID); err != nil {
+				return plan, err
+			}
+		}
+	}
+
 	if plan.ID == 0 {
-		res, err := s.db.ExecContext(ctx, `
+		res, err := tx.ExecContext(ctx, `
 			INSERT INTO ev_plans(charger_id, kind, weekdays_json, deadline_local, target_kind,
 				target_energy_kwh, precondition_min, strategy, active, created_at, updated_at)
 			VALUES (?, ?, ?, ?, 'energy', ?, ?, ?, ?, ?, ?)`,
@@ -32,14 +56,22 @@ func (s *Store) SaveEVPlan(ctx context.Context, plan domain.EVPlan) (domain.EVPl
 			return plan, err
 		}
 		plan.ID, err = res.LastInsertId()
+		if err != nil {
+			return plan, err
+		}
+	} else {
+		if _, err = tx.ExecContext(ctx, `
+			UPDATE ev_plans SET kind = ?, weekdays_json = ?, deadline_local = ?, target_energy_kwh = ?,
+				precondition_min = ?, strategy = ?, active = ?, updated_at = ? WHERE id = ?`,
+			plan.Kind, string(weekdays), plan.DeadlineLocal, plan.TargetKWh,
+			plan.PreconditionMin, plan.Strategy, plan.Active, formatTime(plan.UpdatedAt), plan.ID); err != nil {
+			return plan, err
+		}
+	}
+	if err := tx.Commit(); err != nil {
 		return plan, err
 	}
-	_, err = s.db.ExecContext(ctx, `
-		UPDATE ev_plans SET kind = ?, weekdays_json = ?, deadline_local = ?, target_energy_kwh = ?,
-			precondition_min = ?, strategy = ?, active = ?, updated_at = ? WHERE id = ?`,
-		plan.Kind, string(weekdays), plan.DeadlineLocal, plan.TargetKWh,
-		plan.PreconditionMin, plan.Strategy, plan.Active, formatTime(plan.UpdatedAt), plan.ID)
-	return plan, err
+	return plan, nil
 }
 
 // ListEVPlans returns plans for a charger.
