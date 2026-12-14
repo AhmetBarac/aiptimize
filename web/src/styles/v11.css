@@ -1007,22 +1007,26 @@
   min-width: 0;
 }
 
-/* Visual order: flow + prices on the first row, plan + forecast below it. */
+/* Visual order: prices + flow on the first row, plan + forecast below it. */
 .home-prices {
   order: 1;
 }
 
-.home-plan {
+.home-flow {
   order: 2;
 }
 
-.home-forecast {
+.home-plan {
   order: 3;
+}
+
+.home-forecast {
+  order: 4;
 }
 
 @media (min-width: 992px) {
   .home-grid .home-flow {
-    grid-column: span 7;
+    grid-column: span 5;
   }
 
   .home-grid .home-plan {
@@ -1038,7 +1042,7 @@
   }
 
   .home-grid .home-prices {
-    grid-column: span 5;
+    grid-column: span 7;
   }
 
   .home-grid .home-system {

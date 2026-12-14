@@ -520,6 +520,36 @@ watch(today, (value, previous) => {
     </section>
 
     <div class="home-grid">
+      <section class="aipt-card home-prices price-compact">
+        <header class="price-compact-head">
+          <div class="price-current">
+            <span>{{ priceFocus?.range ?? currentPriceRange }}</span>
+            <strong class="tabular">{{ money(priceFocus?.value ?? priceNow) }}<small>{{ currency }}/kWh</small></strong>
+            <span
+              v-if="priceFocus?.scrubbing"
+              class="badge-soft"
+              :class="priceFocus.when === 'now' ? 'badge-on' : ''"
+            >
+              {{ t(`home.priceWhen_${priceFocus.when}`) }}
+            </span>
+          </div>
+          <RouterLink to="/prices" class="card-link">{{ t('home.todayPrices') }} →</RouterLink>
+        </header>
+
+        <PriceStrip
+          v-if="prices && priceBlocks.length"
+          :blocks="priceBlocks"
+          :now="nowIso"
+          :timezone="timezone"
+          :locale="locale"
+          :currency="currency"
+          :cheapest="cheapestWindow"
+          :full-price="fullPrice"
+          @hover="setPriceHover"
+        />
+        <p v-else class="empty-state mb-0">{{ t('dashboard.noPrices') }}</p>
+      </section>
+
       <EnergyFlow
         class="home-flow"
         :sample="sample"
@@ -649,35 +679,6 @@ watch(today, (value, previous) => {
         <p v-else class="empty-state mb-0">{{ forecastError || t('forecast.notReady') }}</p>
       </section>
 
-      <section class="aipt-card home-prices price-compact">
-        <header class="price-compact-head">
-          <div class="price-current">
-            <span>{{ priceFocus?.range ?? currentPriceRange }}</span>
-            <strong class="tabular">{{ money(priceFocus?.value ?? priceNow) }}<small>{{ currency }}/kWh</small></strong>
-            <span
-              v-if="priceFocus?.scrubbing"
-              class="badge-soft"
-              :class="priceFocus.when === 'now' ? 'badge-on' : ''"
-            >
-              {{ t(`home.priceWhen_${priceFocus.when}`) }}
-            </span>
-          </div>
-          <RouterLink to="/prices" class="card-link">{{ t('home.todayPrices') }} →</RouterLink>
-        </header>
-
-        <PriceStrip
-          v-if="prices && priceBlocks.length"
-          :blocks="priceBlocks"
-          :now="nowIso"
-          :timezone="timezone"
-          :locale="locale"
-          :currency="currency"
-          :cheapest="cheapestWindow"
-          :full-price="fullPrice"
-          @hover="setPriceHover"
-        />
-        <p v-else class="empty-state mb-0">{{ t('dashboard.noPrices') }}</p>
-      </section>
     </div>
 
     <HouseSupplySheet
