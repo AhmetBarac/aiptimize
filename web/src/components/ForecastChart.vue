@@ -113,7 +113,8 @@ function render(): void {
 
   if (hasMeasuredPv) {
     series.push({
-      name: props.labelPvActual || props.labelPv,
+      // Same name as the forecast series: one legend entry per colour.
+      name: props.labelPv,
       type: 'line',
       smooth: 0.2,
       symbol: 'none',
@@ -126,7 +127,8 @@ function render(): void {
   }
   if (hasMeasuredLoad) {
     series.push({
-      name: props.labelLoadActual || props.labelLoad,
+      // Same name as the forecast series: one legend entry per colour.
+      name: props.labelLoad,
       type: 'line',
       smooth: 0.2,
       symbol: 'none',
@@ -166,6 +168,13 @@ function render(): void {
         itemWidth: 8,
         itemHeight: 8,
         textStyle: { color: text, fontSize: 10 },
+        // One entry per measure. The solid measured line and the dashed forecast
+        // share a colour, so a separate measured entry adds nothing.
+        data: [
+          props.labelPv,
+          props.labelLoad,
+          ...(hasPrice ? [props.labelPrice || 'Price'] : []),
+        ],
       },
       visualMap: hasPrice
         ? {
