@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { api, ApiError } from '../api/client'
@@ -19,7 +19,9 @@ import type {
 } from '../api/types'
 import { session } from '../session'
 import EnergyFlow from '../components/EnergyFlow.vue'
-import ForecastChart from '../components/ForecastChart.vue'
+// ECharts is ~170 kB gzipped. Loading it lazily lets the dashboard paint the
+// hero, plan and price cards before the chart library arrives.
+const ForecastChart = defineAsyncComponent(() => import('../components/ForecastChart.vue'))
 import HouseSupplySheet from '../components/HouseSupplySheet.vue'
 import LiveBadge from '../components/LiveBadge.vue'
 import PlanTimeline from '../components/PlanTimeline.vue'
