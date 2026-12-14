@@ -802,6 +802,46 @@ a {
   box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--aipt-blue) 22%, transparent);
 }
 
+.password-field {
+  position: relative;
+}
+
+.password-field .form-control {
+  padding-right: 3rem;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.35rem;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--aipt-muted);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+}
+
+.password-toggle:hover,
+.password-toggle:focus-visible {
+  color: var(--aipt-text);
+  background: color-mix(in srgb, var(--aipt-border) 55%, transparent);
+}
+
+.password-toggle:focus-visible {
+  outline: 2px solid var(--aipt-blue);
+  outline-offset: 2px;
+}
+
 .form-text {
   color: var(--aipt-muted);
   font-size: 0.72rem;

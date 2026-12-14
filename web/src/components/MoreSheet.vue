@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import Sheet from './Sheet.vue'
+import PasswordField from './PasswordField.vue'
 import { api } from '../api/client'
 import { currentLocale, setLocale, SUPPORTED_LOCALES, type Locale } from '../i18n'
 import { isAdmin, session, signOut } from '../session'
@@ -164,11 +165,11 @@ async function logout(): Promise<void> {
   <Sheet v-model:open="passwordOpen" :title="t('account.change')" :subtitle="t('account.subtitle')" size="sm">
     <div v-if="passwordError" class="alert alert-danger py-2 small" role="alert">{{ passwordError }}</div>
     <label class="form-label" for="pw-current">{{ t('account.current') }}</label>
-    <input id="pw-current" v-model="passwordForm.current" class="form-control mb-2" type="password" autocomplete="current-password" />
+    <PasswordField id="pw-current" v-model="passwordForm.current" class="mb-2" autocomplete="current-password" />
     <label class="form-label" for="pw-next">{{ t('account.next') }}</label>
-    <input id="pw-next" v-model="passwordForm.next" class="form-control mb-2" type="password" autocomplete="new-password" />
+    <PasswordField id="pw-next" v-model="passwordForm.next" class="mb-2" autocomplete="new-password" />
     <label class="form-label" for="pw-confirm">{{ t('account.confirm') }}</label>
-    <input id="pw-confirm" v-model="passwordForm.confirm" class="form-control" type="password" autocomplete="new-password" />
+    <PasswordField id="pw-confirm" v-model="passwordForm.confirm" autocomplete="new-password" />
     <template #footer>
       <button class="btn btn-primary w-100" type="button" :disabled="passwordBusy" @click="changePassword">
         {{ passwordBusy ? t('common.saving') : t('account.submit') }}

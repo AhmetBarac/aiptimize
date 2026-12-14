@@ -14,6 +14,7 @@
     "more": "Mer"
   },
   "common": {
+    "passwordShow": "Håll för att visa lösenord",
     "loading": "Laddar…",
     "error": "Något gick fel",
     "retry": "Försök igen",

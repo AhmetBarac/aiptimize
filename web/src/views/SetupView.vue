@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router'
 import { ApiError } from '../api/client'
 import { completeSetup } from '../session'
 import LocaleSwitch from '../components/LocaleSwitch.vue'
+import PasswordField from '../components/PasswordField.vue'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -123,15 +124,7 @@ async function submit(): Promise<void> {
             </div>
             <div class="col-12 col-sm-6">
               <label class="form-label" for="password">{{ t('auth.password') }}</label>
-              <input
-                id="password"
-                v-model="password"
-                class="form-control"
-                type="password"
-                autocomplete="new-password"
-                minlength="8"
-                required
-              />
+              <PasswordField id="password" v-model="password" autocomplete="new-password" :minlength="8" required />
               <div class="form-text">{{ t('auth.passwordHint') }}</div>
             </div>
           </div>

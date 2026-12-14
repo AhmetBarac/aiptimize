@@ -17,6 +17,7 @@ import type {
 import { loadMeta, loadSettings, patchSettings, session } from '../session'
 import PageHead from '../components/PageHead.vue'
 import Sheet from '../components/Sheet.vue'
+import PasswordField from '../components/PasswordField.vue'
 
 const { t, locale } = useI18n()
 
@@ -1298,11 +1299,10 @@ async function importSettings(event: Event): Promise<void> {
         <div class="row g-3 mt-2">
           <div class="col-12">
             <label class="form-label" for="site-license">{{ t('settings.license') }}</label>
-            <input
+            <PasswordField
               id="site-license"
               v-model="siteForm.license"
-              class="form-control mono"
-              type="password"
+              mono
               autocomplete="off"
               :placeholder="licenseSet ? t('settings.licensePlaceholderSet') : t('settings.licensePlaceholder')"
             />
@@ -1837,11 +1837,9 @@ async function importSettings(event: Event): Promise<void> {
           </div>
           <div v-if="evForm.provider === 'easee'" class="col-12 col-sm-6">
             <label class="form-label" for="ev-easee-password">{{ t('settings.evEaseePassword') }}</label>
-            <input
+            <PasswordField
               id="ev-easee-password"
               v-model="evForm.easeePassword"
-              class="form-control"
-              type="password"
               autocomplete="current-password"
               :placeholder="evConfig?.easee_password_set ? t('settings.evPasswordKeep') : ''"
             />
@@ -1864,11 +1862,9 @@ async function importSettings(event: Event): Promise<void> {
           </div>
           <div v-if="evForm.provider === 'wallbox'" class="col-12">
             <label class="form-label" for="ev-wallbox-password">{{ t('settings.evWallboxPassword') }}</label>
-            <input
+            <PasswordField
               id="ev-wallbox-password"
               v-model="evForm.wallboxPassword"
-              class="form-control"
-              type="password"
               autocomplete="current-password"
               :placeholder="evConfig?.wallbox_password_set ? t('settings.evPasswordKeep') : ''"
             />
@@ -1878,11 +1874,9 @@ async function importSettings(event: Event): Promise<void> {
           </div>
           <div v-if="evForm.provider === 'zaptec'" class="col-12 col-sm-6">
             <label class="form-label" for="ev-zaptec-password">{{ t('settings.evZaptecPassword') }}</label>
-            <input
+            <PasswordField
               id="ev-zaptec-password"
               v-model="evForm.zaptecPassword"
-              class="form-control"
-              type="password"
               autocomplete="current-password"
               :placeholder="evConfig?.zaptec_password_set ? t('settings.evPasswordKeep') : ''"
             />
@@ -2129,12 +2123,11 @@ async function importSettings(event: Event): Promise<void> {
           </div>
           <div class="col-12 col-sm-4">
             <label class="form-label" for="user-password">{{ t('settings.userPassword') }}</label>
-            <input
+            <PasswordField
               id="user-password"
               v-model="userForm.password"
-              class="form-control"
-              type="password"
               autocomplete="new-password"
+              required
             />
           </div>
           <div class="col-6 col-sm-2">
@@ -2172,7 +2165,7 @@ async function importSettings(event: Event): Promise<void> {
 
       <Sheet v-model:open="resetOpen" :title="t('settings.resetPassword')" :subtitle="resetTarget?.username" size="sm">
         <label class="form-label" for="reset-password">{{ t('settings.userPassword') }}</label>
-        <input id="reset-password" v-model="resetPassword" class="form-control" type="password" autocomplete="new-password" />
+        <PasswordField id="reset-password" v-model="resetPassword" autocomplete="new-password" />
         <template #footer>
           <button class="btn btn-primary w-100" type="button" :disabled="resetting || resetPassword.length < 8" @click="submitReset">
             {{ resetting ? t('common.saving') : t('settings.resetPassword') }}
