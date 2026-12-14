@@ -607,6 +607,7 @@ func (s *EVService) computePlan(ctx context.Context, plan domain.EVPlan, publish
 	inputs := ev.PlanInputs{
 		Now: now, Deadline: deadline, TargetKWh: plan.TargetKWh, SessionKWh: status.SessionKWh,
 		PowerW: maxW, MinPowerW: minW, GridAllowed: cfg.GridChargeAllowed,
+		Charging: status.Charging || status.PowerW > 50,
 		Strategy: plan.Strategy, PreconditionMin: plan.PreconditionMin, Slots: slots,
 	}
 	preview := ev.Optimize(inputs)

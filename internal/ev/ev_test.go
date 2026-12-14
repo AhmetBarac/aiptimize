@@ -115,7 +115,8 @@ func TestOptimizeKeepsRunningSlot(t *testing.T) {
 	preview := Optimize(PlanInputs{
 		Now: now, Deadline: now.Add(4 * time.Hour), TargetKWh: 10,
 		PowerW: 11040, MinPowerW: 4140, GridAllowed: true, Strategy: "cheapest",
-		Slots: slots,
+		Charging: true,
+		Slots:    slots,
 	})
 
 	if len(preview.Windows) == 0 {
@@ -158,7 +159,8 @@ func TestOptimizePinsRunningSlotEvenWhenPricier(t *testing.T) {
 	preview := Optimize(PlanInputs{
 		Now: now, Deadline: now.Add(2 * time.Hour), TargetKWh: 2,
 		PowerW: 11040, MinPowerW: 4140, GridAllowed: true, Strategy: "cheapest",
-		Slots: slots,
+		Charging: true,
+		Slots:    slots,
 	})
 
 	covered := false

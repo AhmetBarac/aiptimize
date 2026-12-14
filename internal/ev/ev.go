@@ -73,7 +73,12 @@ type PlanInputs struct {
 	GridAllowed     bool
 	Strategy        string
 	PreconditionMin int
-	Slots           []Slot
+	// Charging is true while the charger is actually delivering energy. Only then
+	// is a slot that started before now pinned into the plan; otherwise a newly
+	// created plan would open with a short window running from now to the end of
+	// the current quarter hour.
+	Charging bool
+	Slots    []Slot
 }
 
 // Optimize builds a cheapest or continuous charging plan.
@@ -110,6 +115,11 @@ func Optimize(in PlanInputs) domain.EVPlanPreview {
 			continue
 		}
 		if slot.Start.Before(in.Now) {
+			if !in.Charging {
+				// Not charging: the elapsed part of this slot is history, not a
+				// window to start now.
+				continue
+			}
 			clamped := slot
 			clamped.Start = in.Now
 			running = append(running, clamped)
