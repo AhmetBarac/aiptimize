@@ -3,11 +3,11 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import * as echarts from 'echarts/core'
 import { graphic } from 'echarts/core'
 import { LineChart } from 'echarts/charts'
-import { GridComponent, LegendComponent, TooltipComponent } from 'echarts/components'
+import { GridComponent, LegendComponent, TooltipComponent, VisualMapComponent } from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
 import type { ForecastPoint } from '../api/types'
 
-echarts.use([LineChart, GridComponent, TooltipComponent, LegendComponent, CanvasRenderer])
+echarts.use([LineChart, GridComponent, TooltipComponent, LegendComponent, VisualMapComponent, CanvasRenderer])
 
 const props = withDefaults(
   defineProps<{
@@ -70,10 +70,14 @@ function render(): void {
   const surface = css('--aipt-surface', '#141416')
   const warm = css('--aipt-solar-warm', '#ffd166')
   const blue = css('--aipt-blue', '#0a84ff')
-  const orange = css('--aipt-orange', '#f59e0b')
+  const orange = css('--aipt-orange', '#ea7a1c')
+  const green = css('--aipt-green', '#16a34a')
 
   const price = props.price
   const hasPrice = price.some((value) => value !== null && value !== undefined)
+  const priceValues = price.filter((value): value is number => value !== null && value !== undefined)
+  const priceMin = priceValues.length ? Math.min(...priceValues) : 0
+  const priceMax = priceValues.length ? Math.max(...priceValues) : 1
 
   const fmt = (value: number | null | undefined) =>
     value === null || value === undefined ? '—' : `${value.toFixed(2)} kW`
@@ -133,6 +137,7 @@ function render(): void {
     })
   }
 
+  const priceSeriesIndex = series.length
   if (hasPrice) {
     series.push({
       name: props.labelPrice || 'Price',
@@ -144,8 +149,9 @@ function render(): void {
       connectNulls: false,
       data: price,
       yAxisIndex: 1,
-      lineStyle: { width: 1.6, color: orange },
-      itemStyle: { color: orange },
+      // The colour comes from the visual map below, matching the price charts:
+      // green when cheap, orange when expensive.
+      lineStyle: { width: 2 },
     })
   }
 
@@ -161,6 +167,16 @@ function render(): void {
         itemHeight: 8,
         textStyle: { color: text, fontSize: 10 },
       },
+      visualMap: hasPrice
+        ? {
+            show: false,
+            dimension: 1,
+            min: priceMin,
+            max: priceMax,
+            inRange: { color: [green, '#e6c84b', orange] },
+            seriesIndex: priceSeriesIndex,
+          }
+        : undefined,
       tooltip: {
         trigger: 'axis',
         axisPointer: { type: 'line', lineStyle: { color: text, type: 'dashed', width: 1.5, opacity: 0.6 } },
