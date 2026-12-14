@@ -547,18 +547,27 @@ func (s *EVService) DeletePlan(ctx context.Context, id int64) error {
 	return s.st.DeleteEVPlan(ctx, id)
 }
 
-// ComputePlan builds a preview for a stored plan.
+// ComputePlan builds a preview for a stored plan. Used when a plan is created
+// or activated: the plan's windows are the whole truth, even if the car happens
+// to be charging from the previous plan, so no running slot is pinned.
 func (s *EVService) ComputePlan(ctx context.Context, plan domain.EVPlan) (domain.EVPlanPreview, error) {
-	return s.computePlan(ctx, plan, true)
+	return s.computePlan(ctx, plan, true, false)
 }
 
 // PreviewPlan computes without saving, so asking for a preview never replaces
 // the plan the controller is following.
 func (s *EVService) PreviewPlan(ctx context.Context, plan domain.EVPlan) (domain.EVPlanPreview, error) {
-	return s.computePlan(ctx, plan, false)
+	return s.computePlan(ctx, plan, false, false)
 }
 
-func (s *EVService) computePlan(ctx context.Context, plan domain.EVPlan, publish bool) (domain.EVPlanPreview, error) {
+// RecomputePlan refreshes an active plan while the controller follows it. The
+// slot currently delivering energy is pinned, so a recompute cannot stop a
+// charge mid-session.
+func (s *EVService) RecomputePlan(ctx context.Context, plan domain.EVPlan) (domain.EVPlanPreview, error) {
+	return s.computePlan(ctx, plan, true, true)
+}
+
+func (s *EVService) computePlan(ctx context.Context, plan domain.EVPlan, publish, pinRunning bool) (domain.EVPlanPreview, error) {
 	status, err := s.Status(ctx)
 	if err != nil {
 		return domain.EVPlanPreview{}, err
@@ -607,7 +616,7 @@ func (s *EVService) computePlan(ctx context.Context, plan domain.EVPlan, publish
 	inputs := ev.PlanInputs{
 		Now: now, Deadline: deadline, TargetKWh: plan.TargetKWh, SessionKWh: status.SessionKWh,
 		PowerW: maxW, MinPowerW: minW, GridAllowed: cfg.GridChargeAllowed,
-		Charging: status.Charging || status.PowerW > 50,
+		Charging: pinRunning && (status.Charging || status.PowerW > 50),
 		Strategy: plan.Strategy, PreconditionMin: plan.PreconditionMin, Slots: slots,
 	}
 	preview := ev.Optimize(inputs)
@@ -782,7 +791,7 @@ func (s *EVService) refreshLatest(ctx context.Context) {
 	if candidate == nil {
 		return
 	}
-	if _, err := s.ComputePlan(ctx, *candidate); err != nil {
+	if _, err := s.RecomputePlan(ctx, *candidate); err != nil {
 		s.log.Warn("EV plan refresh failed", "err", err)
 	}
 }

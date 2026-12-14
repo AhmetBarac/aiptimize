@@ -18,6 +18,10 @@ func TestZaptecEcoModeIsTyped(t *testing.T) {
 		case r.URL.Path == "/oauth/token":
 			w.Header().Set("Content-Type", "application/json")
 			w.Write([]byte(`{"access_token":"token","expires_in":3600}`))
+		case r.URL.Path == "/api/chargers":
+			w.Write([]byte(`{"Data":[{"Id":"charger-1","SerialNo":"ZAP1","InstallationId":"inst-1"}]}`))
+		case r.URL.Path == "/api/chargers/charger-1/settings":
+			w.Write([]byte(`{}`))
 		case r.URL.Path == "/api/installation/inst-1/update":
 			w.WriteHeader(http.StatusInternalServerError)
 			w.Write([]byte(`{"Code":527,"Details":"Cannot update installation when using eco mode"}`))
