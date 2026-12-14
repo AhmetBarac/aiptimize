@@ -383,17 +383,24 @@ func (z *Zaptec) Status(ctx context.Context) (domain.ChargerStatus, error) {
 		phases = 3
 	}
 	finalStop := lookup("718") == 1
-	// Observation 710 is ChargerOperationMode: 1 = Disconnected, 2/3/5 are the
-	// plugged-in states. Fall back to live power when the charger omits it.
+	// Observation 710 is ChargerOperationMode: 1 = Disconnected, 3 = Charging,
+	// 5 = stopped/idle. FinalStopActive (718) is also set while a stop is merely
+	// scheduled, so it must not veto the running state: a charger drawing 8 kW
+	// was reported as paused and the energy-flow arrow pointed away from the car.
+	operating := int(lookup("710"))
 	connected := power > 0 || session > 0
-	if operating := int(lookup("710")); operating > 0 {
+	if operating > 0 {
 		connected = operating != 1
+	}
+	charging := power > 50
+	if operating > 0 {
+		charging = operating == 3
 	}
 	return domain.ChargerStatus{
 		ID: z.ID(), Type: "zaptec_cloud", Online: true,
-		Connected: connected, Charging: power > 0 && !finalStop,
+		Connected: connected, Charging: charging,
 		PowerW: power, CurrentA: current, Phases: phases, SessionKWh: session,
-		Paused: finalStop, UpdatedAt: z.cfg.Now().UTC(),
+		Paused: finalStop && !charging, UpdatedAt: z.cfg.Now().UTC(),
 	}, nil
 }
 

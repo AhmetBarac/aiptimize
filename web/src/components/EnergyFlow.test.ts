@@ -68,4 +68,27 @@ describe('EnergyFlow', () => {
     expect(wrapper.find('.flow-soc').text()).toContain('55')
     expect(wrapper.text()).toContain('1.60 kW')
   })
+
+  it('points the car flow into the car whenever it is drawing power', () => {
+    // A charger can report "not charging" while still drawing (a stop merely
+    // scheduled); the arrow must still point at the car.
+    const wrapper = mount(EnergyFlow, {
+      props: {
+        sample,
+        soc: 55,
+        evPowerW: 4140,
+        evAvailable: true,
+        evConnected: true,
+        evCharging: false,
+        stale: false,
+        locale: 'en',
+        labels,
+      },
+      global: { stubs: { RouterLink: { template: '<a><slot /></a>' } } },
+    })
+    const lines = wrapper.findAll('.flow-line')
+    const car = lines[lines.length - 1]
+    expect(car.classes()).toContain('active')
+    expect(car.classes()).toContain('reverse')
+  })
 })

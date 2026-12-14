@@ -111,7 +111,9 @@ const lines = computed<FlowLine[]>(() => [
     'M82,79 L61.8,79 Q57,79 57,74.2 L57,58',
     props.evAvailable ? props.evPowerW : null,
     'var(--aipt-purple)',
-    props.evCharging,
+    // The car only draws power: whenever energy is flowing the arrow points
+    // towards it, independent of the charger's paused/charging flags.
+    (props.evPowerW ?? 0) > 50,
   ),
 ].filter((item) => item.key !== 'car' || props.evAvailable))
 
