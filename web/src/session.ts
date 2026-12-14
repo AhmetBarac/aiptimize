@@ -34,14 +34,14 @@ export async function loadMeta(): Promise<Meta | null> {
 /** Restores the session from the server on first navigation. */
 export async function bootstrap(force = false): Promise<void> {
   if (session.bootstrapped && !force) return
-  const meta = await loadMeta()
+  // Fire both at once: each is a round trip, and the session check does not
+  // depend on the meta answer. A 401 on /auth/me is expected during setup.
+  const metaPromise = loadMeta()
+  const mePromise = api.get<{ user: User }>('/auth/me').catch(() => null)
+  const meta = await metaPromise
+  const me = await mePromise
   if (meta && !meta.setup_required) {
-    try {
-      const me = await api.get<{ user: User }>('/auth/me')
-      session.user = me.user
-    } catch {
-      session.user = null
-    }
+    session.user = me ? me.user : null
   }
   session.bootstrapped = true
 }

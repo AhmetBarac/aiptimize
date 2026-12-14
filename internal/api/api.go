@@ -190,7 +190,7 @@ func (s *Server) routes() {
 
 // Handler returns the fully wrapped HTTP handler.
 func (s *Server) Handler() http.Handler {
-	var h http.Handler = s.mux
+	var h http.Handler = s.withGzip(s.mux)
 	h = s.withAuth(h)
 	h = s.withCSRF(h)
 	h = s.withSecurityHeaders(h)

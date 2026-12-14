@@ -1,12 +1,34 @@
 package api
 
 import (
+	"bytes"
+	"compress/gzip"
 	"io/fs"
 	"mime"
 	"net/http"
 	"path"
+	"strconv"
 	"strings"
+	"sync"
 )
+
+// gzipCache holds the compressed form of each asset. Embedded assets never
+// change within a process, so compressing once keeps the per-request cost near
+// zero even on a small host.
+var gzipCache sync.Map
+
+func gzippedAsset(name string, data []byte) []byte {
+	if cached, ok := gzipCache.Load(name); ok {
+		return cached.([]byte)
+	}
+	var buf bytes.Buffer
+	zw := gzip.NewWriter(&buf)
+	_, _ = zw.Write(data)
+	_ = zw.Close()
+	out := buf.Bytes()
+	gzipCache.Store(name, out)
+	return out
+}
 
 const placeholderHTML = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -73,6 +95,16 @@ func (s *Server) handleStatic(w http.ResponseWriter, r *http.Request) {
 		h.Set("Content-Type", ct)
 	} else if file == "index.html" {
 		h.Set("Content-Type", "text/html; charset=utf-8")
+	}
+	// Text assets are compressed and cached: the CSS alone is ~370 kB raw.
+	if strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") && compressibleType(h.Get("Content-Type")) && len(data) > 512 {
+		packed := gzippedAsset(file, data)
+		h.Set("Content-Encoding", "gzip")
+		h.Add("Vary", "Accept-Encoding")
+		h.Set("Content-Length", strconv.Itoa(len(packed)))
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write(packed)
+		return
 	}
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(data)

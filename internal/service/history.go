@@ -97,7 +97,7 @@ func (s *HistoryService) Snapshot(ctx context.Context, from, to time.Time, resol
 		priceByStart[block.Start.Unix()] = block
 	}
 
-	samples, err := s.st.TelemetryBetween(ctx, from, to, 100000)
+	samples, err := s.st.TelemetrySeriesBetween(ctx, from, to, 200000)
 	if err != nil {
 		return HistorySnapshot{}, err
 	}

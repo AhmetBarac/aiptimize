@@ -76,6 +76,40 @@ func (s *Store) TelemetryBetween(ctx context.Context, from, to time.Time, limit 
 	return out, rows.Err()
 }
 
+// TelemetrySeriesBetween returns only the numeric columns needed for
+// aggregation, skipping the per-row JSON blobs every sample carries. The
+// history screen only reads these fields, so this avoids decoding ~230 bytes of
+// extra_json for every one of tens of thousands of rows.
+func (s *Store) TelemetrySeriesBetween(ctx context.Context, from, to time.Time, limit int) ([]domain.Telemetry, error) {
+	if limit <= 0 || limit > 200000 {
+		limit = 200000
+	}
+	rows, err := s.db.QueryContext(ctx, `
+		SELECT ts_utc, pv_w, grid_w, battery_w, load_w, ev_w
+		FROM telemetry WHERE ts_utc >= ? AND ts_utc < ?
+		ORDER BY ts_utc LIMIT ?`,
+		formatTime(from), formatTime(to), limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := make([]domain.Telemetry, 0, 1024)
+	for rows.Next() {
+		var t domain.Telemetry
+		var ts string
+		if err := rows.Scan(&ts, &t.PVW, &t.GridW, &t.BatteryW, &t.LoadW, &t.EVW); err != nil {
+			return nil, err
+		}
+		parsed, err := parseTime(ts)
+		if err != nil {
+			return nil, err
+		}
+		t.TS = parsed
+		out = append(out, t)
+	}
+	return out, rows.Err()
+}
+
 type rowScanner interface {
 	Scan(dest ...any) error
 }
