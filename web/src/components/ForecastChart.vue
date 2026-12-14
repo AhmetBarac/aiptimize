@@ -56,6 +56,18 @@ function label(iso: string): string {
   }).format(new Date(iso))
 }
 
+// The price line uses a colour scale rather than one colour, so its legend
+// swatch shows the two ends of that scale: green (cheap) then orange
+// (expensive). ECharts takes an image data URI as a legend icon.
+function twoDotIcon(green: string, orange: string): string {
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8">' +
+    `<circle cx="2.4" cy="4" r="1.9" fill="${green}"/>` +
+    `<circle cx="7.6" cy="4" r="1.9" fill="${orange}"/>` +
+    '</svg>'
+  return `image://data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+}
+
 function render(): void {
   if (!chart || props.points.length === 0) return
   const labels = props.points.map((p) => label(p.start))
@@ -165,15 +177,18 @@ function render(): void {
         top: 0,
         right: 0,
         icon: 'roundRect',
-        itemWidth: 8,
+        itemWidth: 10,
         itemHeight: 8,
         textStyle: { color: text, fontSize: 10 },
         // One entry per measure. The solid measured line and the dashed forecast
-        // share a colour, so a separate measured entry adds nothing.
+        // share a colour, so a separate measured entry adds nothing. The price
+        // swatch shows both ends of its green-to-orange scale.
         data: [
           props.labelPv,
           props.labelLoad,
-          ...(hasPrice ? [props.labelPrice || 'Price'] : []),
+          ...(hasPrice
+            ? [{ name: props.labelPrice || 'Price', icon: twoDotIcon(green, orange) }]
+            : []),
         ],
       },
       visualMap: hasPrice
