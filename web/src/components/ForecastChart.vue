@@ -56,14 +56,25 @@ function label(iso: string): string {
   }).format(new Date(iso))
 }
 
+// A square swatch matching the round-rectangle ECharts would draw, drawn inside
+// the wider legend icon box so the price icon can hold two full-height dots.
+function swatchIcon(color: string): string {
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 8">' +
+    `<rect x="0" y="0" width="8" height="8" rx="2" fill="${color}"/>` +
+    '</svg>'
+  return `image://data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+}
+
 // The price line uses a colour scale rather than one colour, so its legend
 // swatch shows the two ends of that scale: green (cheap) then orange
-// (expensive). ECharts takes an image data URI as a legend icon.
+// (expensive). Each dot is 8 px tall, the same height as the PV and load
+// swatches; the box is wider so the two dots sit side by side without shrinking.
 function twoDotIcon(green: string, orange: string): string {
   const svg =
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8">' +
-    `<circle cx="2.4" cy="4" r="1.9" fill="${green}"/>` +
-    `<circle cx="7.6" cy="4" r="1.9" fill="${orange}"/>` +
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 8">' +
+    `<circle cx="4.5" cy="4" r="4" fill="${green}"/>` +
+    `<circle cx="13.5" cy="4" r="4" fill="${orange}"/>` +
     '</svg>'
   return `image://data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
 }
@@ -177,15 +188,15 @@ function render(): void {
         top: 0,
         right: 0,
         icon: 'roundRect',
-        itemWidth: 10,
+        itemWidth: 18,
         itemHeight: 8,
         textStyle: { color: text, fontSize: 10 },
         // One entry per measure. The solid measured line and the dashed forecast
         // share a colour, so a separate measured entry adds nothing. The price
         // swatch shows both ends of its green-to-orange scale.
         data: [
-          props.labelPv,
-          props.labelLoad,
+          { name: props.labelPv, icon: swatchIcon(warm) },
+          { name: props.labelLoad, icon: swatchIcon(blue) },
           ...(hasPrice
             ? [{ name: props.labelPrice || 'Price', icon: twoDotIcon(green, orange) }]
             : []),
