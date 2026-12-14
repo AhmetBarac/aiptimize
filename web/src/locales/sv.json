@@ -124,6 +124,7 @@
     "load": "Hushållslast",
     "pvActual": "Sol uppmätt",
     "loadActual": "Last uppmätt",
+    "price": "Importpris",
     "h24": "24 h",
     "h48": "48 h",
     "pvTotal": "Sol nästa {hours} h",

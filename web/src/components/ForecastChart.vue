@@ -20,6 +20,10 @@ const props = withDefaults(
     labelLoadActual?: string
     actualPv?: Array<number | null>
     actualLoad?: Array<number | null>
+    /** Import price per point, in the site's currency per kWh. */
+    price?: Array<number | null>
+    labelPrice?: string
+    priceUnit?: string
     height?: number
   }>(),
   {
@@ -28,6 +32,9 @@ const props = withDefaults(
     labelLoadActual: '',
     actualPv: () => [],
     actualLoad: () => [],
+    price: () => [],
+    labelPrice: '',
+    priceUnit: '',
   },
 )
 
@@ -63,6 +70,10 @@ function render(): void {
   const surface = css('--aipt-surface', '#141416')
   const warm = css('--aipt-solar-warm', '#ffd166')
   const blue = css('--aipt-blue', '#0a84ff')
+  const orange = css('--aipt-orange', '#f59e0b')
+
+  const price = props.price
+  const hasPrice = price.some((value) => value !== null && value !== undefined)
 
   const fmt = (value: number | null | undefined) =>
     value === null || value === undefined ? '—' : `${value.toFixed(2)} kW`
@@ -122,10 +133,26 @@ function render(): void {
     })
   }
 
+  if (hasPrice) {
+    series.push({
+      name: props.labelPrice || 'Price',
+      type: 'line',
+      // Day-ahead prices are constant within a block, so a step line shows the
+      // real shape instead of implying a linear change between blocks.
+      step: 'middle',
+      symbol: 'none',
+      connectNulls: false,
+      data: price,
+      yAxisIndex: 1,
+      lineStyle: { width: 1.6, color: orange },
+      itemStyle: { color: orange },
+    })
+  }
+
   chart.setOption(
     {
       animation: false,
-      grid: { left: 4, right: 12, top: 36, bottom: 4, containLabel: true },
+      grid: { left: 4, right: 12, top: hasPrice ? 52 : 36, bottom: 4, containLabel: true },
       legend: {
         top: 0,
         right: 0,
@@ -155,6 +182,13 @@ function render(): void {
           if (hasMeasuredLoad) {
             lines.push(`${props.labelLoadActual || props.labelLoad}: <strong>${fmt(measuredLoad[i])}</strong>`)
           }
+          if (hasPrice) {
+            const value = price[i]
+            const shown = value === null || value === undefined
+              ? '—'
+              : `${value.toFixed(2)} ${props.priceUnit}`.trim()
+            lines.push(`${props.labelPrice}: <strong>${shown}</strong>`)
+          }
           return lines.join('<br/>')
         },
       },
@@ -166,13 +200,32 @@ function render(): void {
         axisLine: { lineStyle: { color: border } },
         axisLabel: { color: text, fontSize: 10, interval: 'auto', hideOverlap: true },
       },
-      yAxis: {
-        type: 'value',
-        name: 'kW',
-        nameTextStyle: { color: text, fontSize: 10 },
-        axisLabel: { color: text, fontSize: 10, formatter: (v: number) => v.toFixed(1) },
-        splitLine: { lineStyle: { color: border, type: 'dashed' } },
-      },
+      yAxis: hasPrice
+        ? [
+            {
+              type: 'value',
+              name: 'kW',
+              nameTextStyle: { color: text, fontSize: 10 },
+              axisLabel: { color: text, fontSize: 10, formatter: (v: number) => v.toFixed(1) },
+              splitLine: { lineStyle: { color: border, type: 'dashed' } },
+            },
+            {
+              type: 'value',
+              name: props.priceUnit,
+              position: 'right',
+              scale: true,
+              nameTextStyle: { color: orange, fontSize: 10 },
+              axisLabel: { color: orange, fontSize: 10, formatter: (v: number) => v.toFixed(2) },
+              splitLine: { show: false },
+            },
+          ]
+        : {
+            type: 'value',
+            name: 'kW',
+            nameTextStyle: { color: text, fontSize: 10 },
+            axisLabel: { color: text, fontSize: 10, formatter: (v: number) => v.toFixed(1) },
+            splitLine: { lineStyle: { color: border, type: 'dashed' } },
+          },
       series,
     },
     true,
@@ -200,7 +253,7 @@ onBeforeUnmount(() => {
 })
 
 watch(
-  () => [props.points, props.actualPv, props.actualLoad],
+  () => [props.points, props.actualPv, props.actualLoad, props.price],
   () => render(),
   { deep: true },
 )

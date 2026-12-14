@@ -199,6 +199,15 @@ const priceNow = computed(() =>
 const fullPrice = computed(() => session.meta?.site.show_full_price === true)
 const cheapestWindow = computed(() => status.value?.prices.cheapest_window ?? null)
 const priceBlocks = computed(() => prices.value?.blocks ?? [])
+// Import price per forecast point, taken from the price block that covers it.
+const forecastPrice = computed<Array<number | null>>(() => {
+  const blocks = priceBlocks.value
+  return forecastPoints.value.map((point) => {
+    const at = Date.parse(point.start)
+    const block = blocks.find((item) => Date.parse(item.start) <= at && Date.parse(item.end) > at)
+    return block ? block.import_price : null
+  })
+})
 
 const currentPriceBlock = computed(() => {
   const at = Date.parse(nowIso.value)
@@ -667,6 +676,9 @@ watch(today, (value, previous) => {
             :label-load-actual="t('forecast.loadActual')"
             :actual-pv="measuredPv"
             :actual-load="measuredLoad"
+            :price="forecastPrice"
+            :label-price="t('forecast.price')"
+            :price-unit="`${currency}/kWh`"
             :height="220"
           />
           <div class="card-meta">

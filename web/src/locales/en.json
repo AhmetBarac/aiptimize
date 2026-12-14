@@ -124,6 +124,7 @@
     "load": "House load",
     "pvActual": "PV measured",
     "loadActual": "Load measured",
+    "price": "Import price",
     "h24": "24 h",
     "h48": "48 h",
     "pvTotal": "PV next {hours} h",
