@@ -17,7 +17,6 @@ const props = defineProps<{
     expected: string
     minimum: string
     maximum: string
-    load: string
   }
 }>()
 
@@ -51,7 +50,6 @@ function render(): void {
   const expected = props.points.map((p) => kw(p.expected_w))
   const min = props.points.map((p) => kw(p.min_w))
   const max = props.points.map((p) => kw(p.max_w))
-  const load = props.points.map((p) => kw(p.load_w))
 
   const text = css('--aipt-muted', '#9a9aa2')
   const border = css('--aipt-border', 'rgba(255,255,255,.08)')
@@ -60,7 +58,6 @@ function render(): void {
   const warmLight = css('--aipt-solar-warm-light', '#ffe6a3')
   const warmDim = css('--aipt-solar-warm-dim', 'rgba(255, 209, 102, 0.55)')
   const warmArea = css('--aipt-solar-warm-area', 'rgba(255, 209, 102, 0.16)')
-  const blue = css('--aipt-blue', '#0a84ff')
 
   chart.setOption(
     {
@@ -92,7 +89,6 @@ function render(): void {
             `${props.labels.expected}: ${fmt(expected[i])}`,
             `${props.labels.minimum}: ${fmt(min[i])}`,
             `${props.labels.maximum}: ${fmt(max[i])}`,
-            `${props.labels.load}: ${fmt(load[i])}`,
           ].join('<br/>')
         },
       },
@@ -151,16 +147,6 @@ function render(): void {
           data: max,
           lineStyle: { width: 1.2, color: warm, type: 'dashed' },
           itemStyle: { color: warm },
-        },
-        {
-          name: props.labels.load,
-          type: 'line',
-          smooth: 0.2,
-          symbol: 'none',
-          data: load,
-          // The load on this page is the forecast estimate, not measured load.
-          lineStyle: { width: 2, color: blue, type: 'dashed' },
-          itemStyle: { color: blue },
         },
       ],
     },

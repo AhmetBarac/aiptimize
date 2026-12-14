@@ -94,10 +94,9 @@ const updated = computed(() => {
   <template v-else-if="snapshot">
     <div class="metric-grid">
       <MetricCard :label="t('solar.current')" :value="formatPower(snapshot.current_w)" icon="solar-panel" tone="solar" />
-      <MetricCard :label="t('solar.actual')" :value="kWh(snapshot.actual_kwh)" unit="kWh" icon="bi-graph-up-arrow" tone="solar" />
       <MetricCard :label="t('solar.expected')" :value="kWh(snapshot.expected_kwh)" unit="kWh" icon="bi-cloud-sun" tone="neutral" :hint="`${kWh(snapshot.min_kwh)}–${kWh(snapshot.max_kwh)} kWh`" />
+      <MetricCard :label="t('solar.actual')" :value="kWh(snapshot.actual_kwh)" unit="kWh" icon="bi-graph-up-arrow" tone="solar" />
       <MetricCard :label="t('solar.accuracy')" :value="accuracy === null ? '—' : String(Math.round(accuracy))" :unit="accuracy === null ? '' : '%'" icon="bi-bullseye" tone="neutral" :hint="t('solar.accuracyHint')" />
-      <MetricCard :label="t('solar.load')" :value="kWh(snapshot.load_kwh)" unit="kWh" icon="bi-house-door" tone="neutral" />
     </div>
 
     <section class="aipt-card mt-3">
@@ -120,7 +119,6 @@ const updated = computed(() => {
           expected: t('solar.expectedCurve'),
           minimum: t('solar.minEstimate'),
           maximum: t('solar.maxEstimate'),
-          load: t('solar.loadCurve'),
         }"
       />
       <p v-for="warning in snapshot.warnings" :key="warning" class="card-warnings">{{ warning }}</p>
