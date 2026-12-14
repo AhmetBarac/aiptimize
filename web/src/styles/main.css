@@ -46,10 +46,10 @@
   --aipt-green-soft: rgba(14, 159, 63, 0.12);
   --aipt-yellow: #b58900;
   --aipt-yellow-soft: rgba(181, 137, 0, 0.12);
-  --aipt-solar-warm: #b37a00;
-  --aipt-solar-warm-light: #d29a24;
-  --aipt-solar-warm-dim: rgba(179, 122, 0, 0.55);
-  --aipt-solar-warm-area: rgba(179, 122, 0, 0.12);
+  --aipt-solar-warm: #e5b800;
+  --aipt-solar-warm-light: #f2d35c;
+  --aipt-solar-warm-dim: rgba(229, 184, 0, 0.6);
+  --aipt-solar-warm-area: rgba(229, 184, 0, 0.16);
   --aipt-grid-import: #9a4600;
   --aipt-orange: #c76a00;
   --aipt-orange-soft: rgba(199, 106, 0, 0.12);
