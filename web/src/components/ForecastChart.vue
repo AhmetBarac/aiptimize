@@ -67,14 +67,14 @@ function swatchIcon(color: string): string {
 }
 
 // The price line uses a colour scale rather than one colour, so its legend
-// swatch shows the two ends of that scale: green (cheap) then orange
-// (expensive). Each dot is 8 px tall, the same height as the PV and load
-// swatches; the box is wider so the two dots sit side by side without shrinking.
-function twoDotIcon(green: string, orange: string): string {
+// swatch shows the two ends of that scale as two squares side by side, the same
+// shape and height as the PV and load swatches: green (cheap) then orange
+// (expensive).
+function twoSquaresIcon(green: string, orange: string): string {
   const svg =
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 8">' +
-    `<circle cx="4.5" cy="4" r="4" fill="${green}"/>` +
-    `<circle cx="13.5" cy="4" r="4" fill="${orange}"/>` +
+    `<rect x="0" y="0" width="8" height="8" rx="2" fill="${green}"/>` +
+    `<rect x="10" y="0" width="8" height="8" rx="2" fill="${orange}"/>` +
     '</svg>'
   return `image://data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
 }
@@ -198,7 +198,7 @@ function render(): void {
           { name: props.labelPv, icon: swatchIcon(warm) },
           { name: props.labelLoad, icon: swatchIcon(blue) },
           ...(hasPrice
-            ? [{ name: props.labelPrice || 'Price', icon: twoDotIcon(green, orange) }]
+            ? [{ name: props.labelPrice || 'Price', icon: twoSquaresIcon(green, orange) }]
             : []),
         ],
       },
