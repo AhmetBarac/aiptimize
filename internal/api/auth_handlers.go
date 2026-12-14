@@ -111,7 +111,7 @@ func (s *Server) handleSetup(w http.ResponseWriter, r *http.Request) {
 	_ = s.st.InsertEvent(r.Context(), store.Event{
 		Severity: "info", Code: "setup_completed", Message: "Initial administrator account created.",
 	})
-	writeJSON(w, http.StatusCreated, map[string]any{"user": userResponse{ID: user.ID, Username: user.Username}})
+	writeJSON(w, http.StatusCreated, map[string]any{"user": userResponse{ID: user.ID, Username: user.Username, Role: user.Role}})
 }
 
 type loginRequest struct {
@@ -157,7 +157,7 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.loginLimiter.reset(ip)
-	writeJSON(w, http.StatusOK, map[string]any{"user": userResponse{ID: user.ID, Username: user.Username}})
+	writeJSON(w, http.StatusOK, map[string]any{"user": userResponse{ID: user.ID, Username: user.Username, Role: user.Role}})
 }
 
 func (s *Server) startSession(w http.ResponseWriter, r *http.Request, user store.User) error {

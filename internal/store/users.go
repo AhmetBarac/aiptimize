@@ -93,8 +93,15 @@ func (s *Store) AdminCount(ctx context.Context) (int, error) {
 
 // UserByUsername looks a user up by name.
 func (s *Store) UserByUsername(ctx context.Context, username string) (User, error) {
-	return s.scanUser(s.db.QueryRowContext(ctx,
+	// Exact match first, then case-insensitive: a phone keyboard or autocapitalise
+	// often turns "ahmet" into "Ahmet", and an account should not be a guessing game.
+	user, err := s.scanUser(s.db.QueryRowContext(ctx,
 		`SELECT id, username, password_hash, role, created_at FROM users WHERE username = ?`, username))
+	if err == nil || !errors.Is(err, ErrNotFound) {
+		return user, err
+	}
+	return s.scanUser(s.db.QueryRowContext(ctx,
+		`SELECT id, username, password_hash, role, created_at FROM users WHERE username = ? COLLATE NOCASE LIMIT 1`, username))
 }
 
 // UserByID looks a user up by id.
